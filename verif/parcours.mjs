@@ -93,6 +93,13 @@ export async function parcours({ quiet = false } = {}) {
       if ((await link.first().getAttribute("target")) !== "_blank") throw new Error("le lien ne s'ouvre pas dans un nouvel onglet");
     });
     await step("envoyer un deuxième message", async () => { await tid("composer").fill("Et je dors mal"); await tap(tid("send")); await f.locator('[data-testid="ai-message"]').nth(1).waitFor({ timeout: 6000 }); });
+    if (label === "cadre normal") await step("recharger la page en pleine conversation : l'app revient, rien n'est perdu", async () => {
+      const where = await f.locator("body").evaluate(() => location.pathname);
+      if (where !== "/frame.html") throw new Error(`l'adresse a changé pendant la navigation (${where}) : un rechargement donnerait une page vide`);
+      await f.locator("body").evaluate(() => location.reload());
+      await see(tid("home")); await see(tid("home").getByText(/Reprendre : Je suis stressée/));
+      await tap(tid("home").getByText(/Reprendre : Je suis stressée/)); await see(tid("chat").getByText("Et je dors mal"));
+    });
     await step("changer de mode en cours de conversation", async () => { await tap(tid("mode-pill")); await tap(txt("Rassure-moi")); await see(tid("chat").getByText(/Rassure-moi/)); });
     await step("ouvrir le mode vocal puis revenir à l'écrit", async () => {
       await tid("composer").fill(""); await tap(tid("voice"));
@@ -138,6 +145,12 @@ export async function parcours({ quiet = false } = {}) {
       await tabTo("Profil"); await tap(tid("profile").getByText("Confidentialité et données", { exact: true })); await see(tid("privacy"));
       await tap(tid("export")); await see(tid("privacy").getByText(/Tes données sont prêtes|téléchargement a été lancé/));
       await tap(tid("delete-all")); await see(tid("confirm")); await tap(tid("confirm-yes")); await see(tid("welcome"));
+    });
+    await step("recharger la page : l'app redémarre, jamais de page vide", async () => {
+      const where = await f.locator("body").evaluate(() => location.pathname);
+      if (where !== "/frame.html") throw new Error(`l'adresse a changé pendant la navigation (${where})`);
+      await f.locator("body").evaluate(() => location.reload());
+      await see(tid("welcome"));
     });
     await step("aucun écran n'a planté", async () => {
       if (await tid("crash").count()) throw new Error("l'écran d'erreur s'est affiché");

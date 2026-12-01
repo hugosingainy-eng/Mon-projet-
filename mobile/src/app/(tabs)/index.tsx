@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions, type TextStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { MOOD_LABELS, TOPICS, type TopicId } from '@/content/modes';
 import { greetingFor } from '@/lib/hydration';
+import { storageBlocked } from '@/lib/storage';
 import { sortedChats, useChats } from '@/store/chats';
 import { useSettings } from '@/store/settings';
 import { todaysMood, useWellbeing } from '@/store/wellbeing';
@@ -26,6 +27,8 @@ export default function Home() {
   const mood = todaysMood(moods);
   const last = sortedChats(chats).find((x) => !x.temporary);
   const [draft, setDraft] = useState('');
+  const { width } = useWindowDimensions();
+  const compact = width < 380; // petit téléphone : la plante passe au-dessus du titre, qui prend toute la largeur
 
   const start = (opts: { topic?: TopicId | null; first?: string; voice?: boolean } = {}) => {
     const id = useChats.getState().create({ mode: defaultMode, topic: opts.topic ?? null });
@@ -58,12 +61,18 @@ export default function Home() {
           <IconButton name="phone" label="Aide urgente" color={c.text} onPress={() => router.push('/aide')} />
         </View>
 
+        {storageBlocked() ? (
+          <View testID="storage-note" style={{ backgroundColor: alpha(c.accent, 0.24), borderRadius: radius.md, padding: space.md, marginBottom: space.sm }}>
+            <Txt variant="small">Ton navigateur empêche d'enregistrer sur cet appareil : ce que tu fais ici sera perdu en fermant la page.</Txt>
+          </View>
+        ) : null}
+
         {/* Le bloc principal : une seule entrée, parler */}
         <View style={{ marginTop: space.sm, backgroundColor: c.surfaceAlt, borderRadius: radius.xl, padding: space.xl, overflow: 'hidden' }}>
           <View style={{ position: 'absolute', right: -70, top: -70, width: 220, height: 220, borderRadius: 110, backgroundColor: alpha(c.sage, 0.35) }} />
-          <View style={{ position: 'absolute', right: -4, top: 6 }}><PlantArt size={132} /></View>
-          <Txt variant="caption" color="textSoft" style={{ marginRight: 120 }}>Prends un moment pour toi</Txt>
-          <Txt variant="display" style={{ marginTop: space.xs, marginRight: 96 }}>{"Comment tu te sens aujourd'hui ?"}</Txt>
+          <View style={{ position: 'absolute', right: -4, top: compact ? -6 : 6 }}><PlantArt size={compact ? 96 : 132} /></View>
+          <Txt variant="caption" color="textSoft" style={{ marginRight: compact ? 84 : 120, minHeight: compact ? 56 : undefined }}>Prends un moment pour toi</Txt>
+          <Txt variant={compact ? 'title' : 'display'} style={{ marginTop: space.xs, marginRight: compact ? 0 : 96 }}>{"Comment tu te sens aujourd'hui ?"}</Txt>
           <Txt variant="small" color="textSoft" style={{ marginTop: space.md }}>Je suis là pour t'écouter. Tu peux prendre ton temps, tu n'as pas besoin de tout expliquer parfaitement.</Txt>
 
           <View style={[{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderRadius: radius.pill, paddingLeft: space.xl, paddingRight: 6, marginTop: space.lg, minHeight: 56 }, shadow]}>
@@ -76,7 +85,7 @@ export default function Home() {
               returnKeyType="send"
               placeholder="Écris ce que tu ressens…"
               placeholderTextColor={c.textMuted}
-              style={[type.body, { flex: 1, color: c.text, minHeight: HIT }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]}
+              style={[type.body, { flex: 1, minWidth: 0, color: c.text, minHeight: HIT }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]}
             />
             <Pressable testID="home-send" accessibilityRole="button" accessibilityLabel="Envoyer et ouvrir la conversation" onPress={sendDraft} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.8 }]}>
               <Icon name="send" size={20} color={c.onPrimary} strokeWidth={2} />
@@ -100,9 +109,9 @@ export default function Home() {
 
         {/* Humeur : cinq grandes formes à toucher */}
         <View style={{ marginTop: space.xxl }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <Txt variant="heading">{mood ? `Aujourd'hui : ${MOOD_LABELS[mood.mood - 1].toLowerCase()}` : 'Ton humeur du moment'}</Txt>
-            <Pressable testID="checkin" accessibilityRole="button" accessibilityLabel="Faire le point complet sur mon humeur" hitSlop={10} onPress={() => router.push('/humeur')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+            <Txt variant="heading" style={{ flexShrink: 1 }}>{mood ? `Aujourd'hui : ${MOOD_LABELS[mood.mood - 1].toLowerCase()}` : 'Ton humeur du moment'}</Txt>
+            <Pressable testID="checkin" accessibilityRole="button" accessibilityLabel="Faire le point complet sur mon humeur" onPress={() => router.push('/humeur')} style={{ minHeight: HIT, minWidth: HIT, justifyContent: 'center', alignItems: 'flex-end' }}>
               <Txt variant="smallMedium" color="textSoft">Faire le point</Txt>
             </Pressable>
           </View>

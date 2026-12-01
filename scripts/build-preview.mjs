@@ -31,7 +31,17 @@ const fonts = [
 
 const prompt = fs.readFileSync(path.join(ROOT, "prompt.js"), "utf8").replace(/^export /gm, "");
 
-const bridge = `(() => {
+const bridge = `// L'adresse de la page ne doit jamais changer dans l'aperçu : si elle changeait (ex. /chat/123) et que la page
+// se rechargeait (nouvelle version publiée, geste de l'utilisateur), l'app ne retrouverait plus son fichier
+// et resterait vide. La navigation continue de fonctionner, seule l'adresse reste fixe.
+(() => {
+  const h = window.history;
+  for (const k of ["pushState", "replaceState"]) {
+    const orig = h[k].bind(h);
+    h[k] = (state, title) => orig(state, title);
+  }
+})();
+(() => {
 ${prompt}
   const fail = (message) => Object.assign(new Error(message), { name: "BridgeError" });
   window.confieBridge = async (body, onText, signal) => {

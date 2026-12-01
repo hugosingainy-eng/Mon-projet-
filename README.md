@@ -45,7 +45,7 @@ npm run build                       # construit la version web de l'app
 ANTHROPIC_API_KEY=... npm start     # ouvre http://localhost:3000
 ```
 
-Vérifications : `npm test` · `npm run typecheck` · `npm run parcours` · `npm run verif`.
+Vérifications : `npm test` · `npm run typecheck` · `npm run parcours` · `npm run audit:mobile` · `npm run verif`.
 
 ## Documentation
 

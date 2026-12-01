@@ -137,7 +137,7 @@ export default function ChatScreen() {
               const ev = e.nativeEvent as unknown as { key: string; shiftKey?: boolean };
               if (Platform.OS === 'web' && ev.key === 'Enter' && !ev.shiftKey) { e.preventDefault(); submit(); }
             }}
-            style={[type.body, { flex: 1, color: c.text, height: text ? inputHeight : HIT, paddingTop: 10, paddingBottom: 8 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]}
+            style={[type.body, { flex: 1, minWidth: 0, color: c.text, height: text ? inputHeight : HIT, paddingTop: 10, paddingBottom: 8 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle)]}
           />
           {busy ? (
             <RoundButton icon="stop" label="Arrêter la réponse" onPress={session.stop} />

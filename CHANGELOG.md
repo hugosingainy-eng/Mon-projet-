@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.6.0 — Passe téléphone
+- Aperçu en ligne : l'adresse de la page ne change plus pendant la navigation. Auparavant, un rechargement en cours d'utilisation (par exemple à chaque nouvelle version publiée) donnait une page entièrement vide.
+- Petit téléphone (320 px) : titre d'accueil qui ne coupe plus les mots, écran de bienvenue sans chevauchement, mode vocal sans chevauchement, flèche d'envoi non rognée, libellés de boutons centrés.
+- Conversation : les listes écrites par l'IA s'affichent avec de vraies puces, même après une phrase.
+- Zones tactiles d'au moins 44 pt (interrupteurs, « Faire le point »).
+- Finitions tactiles web : pas de surbrillance grise, pas de zoom au double appui, pas d'effet élastique.
+- Message d'information quand le navigateur empêche d'enregistrer.
+- Nouveau contrôle `npm run audit:mobile` : 18 écrans × 3 tailles de téléphone (débordements, mots coupés, textes recouverts, zones tactiles, textes trop petits).
+
 ## 0.5.0 — Choix multiples et corrections trouvées en conditions réelles
 - « Comment préfères-tu qu'on te parle ? » : plusieurs choix peuvent être cochés (onboarding et profil), tous transmis à l'IA.
 - Onboarding : chaque étape repart du haut (elle s'affichait défilée, titre coupé).

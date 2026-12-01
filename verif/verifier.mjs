@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parcours } from "./parcours.mjs";
+import { audit } from "./audit-mobile.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -234,6 +235,14 @@ const EXIGENCES = [
       const r = await parcours({ quiet: true });
       need(r.ok, `parcours réel (aperçu publié, écran d'iPhone, au doigt) : ${r.failures.length} échec(s) sur ${r.steps} — ${r.failures[0]}`);
       throw new Partiel(`les ${r.steps} étapes du parcours réel passent ici (aperçu publié, écran d'iPhone, au doigt, y compris stockage bloqué), mais je ne peux pas le vérifier sur ton téléphone : c'est toi qui confirmes`);
+    } },
+
+  { demande: "Je veux que l'application soit parfaite aussi et surtout sur téléphone", test: async () => {
+      const a = await audit({ quiet: true });
+      need(a.ok, `contrôle téléphone : ${a.problems.length} défaut(s) — ${a.problems[0]}`);
+      const r = await parcours({ quiet: true });
+      need(r.ok, `parcours au doigt : ${r.failures.length} échec(s) — ${r.failures[0]}`);
+      throw new Partiel(`${a.pages} écrans contrôlés sur trois tailles de téléphone (320, 390 et 412 px) sans défaut détecté, et ${r.steps} étapes rejouées au doigt ; mais « parfaite » ne se prouve pas par un test, et rien n'a été essayé sur un vrai téléphone (clavier, Safari d'iPhone) : c'est toi qui confirmes`);
     } },
 
   // Message 4 — la vérification

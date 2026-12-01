@@ -93,7 +93,7 @@ export function Button({ label, kind = 'primary', icon, style, small, disabled, 
       ]}
       {...rest}>
       {icon ? <Icon name={icon} size={18} color={fg} /> : null}
-      <Text style={[small ? type.smallMedium : type.bodyMedium, { color: fg }]}>{label}</Text>
+      <Text style={[small ? type.smallMedium : type.bodyMedium, { color: fg, textAlign: 'center', flexShrink: 1 }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -177,15 +177,18 @@ export function Divider() {
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const c = useColors();
+  // L'interrupteur du système est petit : on l'entoure d'une zone tactile confortable qui bascule aussi.
   return (
-    <Switch
+    <Pressable
+      accessibilityRole="switch"
       accessibilityLabel={label}
-      value={value}
-      onValueChange={(v) => { tap(); onChange(v); }}
-      trackColor={{ false: c.line, true: c.sage }}
-      thumbColor={c.surface}
-      {...(Platform.OS === 'web' ? ({ activeThumbColor: c.surface } as object) : {})}
-    />
+      accessibilityState={{ checked: value }}
+      onPress={() => { tap(); onChange(!value); }}
+      style={{ minWidth: 52, minHeight: HIT, alignItems: 'flex-end', justifyContent: 'center' }}>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Switch value={value} trackColor={{ false: c.line, true: c.sage }} thumbColor={c.surface} {...(Platform.OS === 'web' ? ({ activeThumbColor: c.surface } as object) : {})} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -262,14 +265,14 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', height: 52, marginHorizontal: -space.sm, gap: space.xs },
   headerTitle: { flex: 1, textAlign: 'center' },
   headerRight: { minWidth: HIT, alignItems: 'flex-end', flexDirection: 'row', justifyContent: 'flex-end' },
-  button: { minHeight: 54, paddingHorizontal: space.xl, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  button: { minHeight: 54, paddingHorizontal: space.xl, paddingVertical: space.sm, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   buttonSmall: { minHeight: HIT, paddingHorizontal: space.lg },
   iconButton: { width: HIT, height: HIT, borderRadius: HIT / 2, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 42, paddingHorizontal: space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   chipGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   card: { borderRadius: radius.lg, padding: space.xl },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 60, paddingVertical: space.md },
-  field: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: 54 },
+  field: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: 54, minWidth: 0, width: '100%' },
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
   scaleHit: { width: HIT, height: HIT, alignItems: 'center', justifyContent: 'center' },
   scaleDot: { width: 18, height: 18, borderRadius: 9 },

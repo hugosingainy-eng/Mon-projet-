@@ -82,7 +82,9 @@ export default function VoiceScreen() {
     : listeningOpen ? 'J\'ai fini de parler'
     : label[phase];
   const orbPress = canInterrupt ? v.interrupt : phase === 'idle' ? v.resume : listeningOpen ? v.finishNow : undefined;
-  const orbSize = Math.round(Math.min(width * 0.56, height * 0.28, 230));
+  // Quand un panneau d'explication est affiché sur un petit écran, le cercle rétrécit pour laisser la place au texte.
+  const panel = phase === 'explain' || phase === 'denied' || phase === 'unavailable' || phase === 'error';
+  const orbSize = Math.round(Math.min(width * 0.56, height * (panel ? 0.17 : 0.28), 230));
 
   const hasTranscript = showTranscript && live && (!!v.heard || !!v.reply);
 
@@ -106,7 +108,7 @@ export default function VoiceScreen() {
           ) : null}
         </View>
 
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, gap: space.xl }}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, paddingVertical: space.md, gap: height < 700 ? space.lg : space.xl }}>
           <Orb mode={ORB_MODE[phase]} level={v.level} size={orbSize} label={orbLabel} onPress={orbPress} disabled={!orbPress} />
 
           <View style={{ alignItems: 'center', gap: space.sm, alignSelf: 'stretch' }}>
@@ -149,7 +151,7 @@ export default function VoiceScreen() {
               <Button label="Écrire à la place" kind="quiet" onPress={write} />
             </Panel>
           ) : null}
-        </View>
+        </ScrollView>
 
         {/* Transcription : discrète, facultative. La hauteur est réservée pour que le cercle ne saute pas. */}
         {live ? (

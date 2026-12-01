@@ -11,7 +11,8 @@
     "typecheck": "cd mobile && npx tsc --noEmit",
     "test": "node --test test/*.test.mjs",
     "preview:build": "node scripts/build-preview.mjs",
-    "parcours": "node verif/parcours.mjs"
+    "parcours": "node verif/parcours.mjs",
+    "audit:mobile": "node verif/audit-mobile.mjs"
   },
   "engines": {
     "node": ">=20"

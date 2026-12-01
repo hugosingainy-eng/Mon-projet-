@@ -7,7 +7,7 @@ import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useHydrated } from '@/lib/hydration';
@@ -16,6 +16,20 @@ import { Button, Txt } from '@/ui';
 import { ConfirmHost } from '@/ui/confirm';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Finitions pour le web sur téléphone : pas de surbrillance grise au toucher, pas de zoom au double appui,
+// pas d'effet élastique de la page, pas de sélection de texte accidentelle sur les boutons.
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('confie-touch')) {
+  const style = document.createElement('style');
+  style.id = 'confie-touch';
+  style.textContent = `
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="link"], a, button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  `;
+  document.head.appendChild(style);
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });

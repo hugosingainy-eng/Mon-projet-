@@ -12,5 +12,7 @@ Le propriétaire du projet n'est pas développeur et écrit en français. Répon
 4. **Avant de dire que c'est terminé**, lancer `npm run build`, `npm test`, `npm run typecheck` `npm run preview:build` puis `npm run verif` (qui rejoue aussi le parcours réel `verif/parcours.mjs` : aperçu publié, écran d'iPhone, au doigt) et recopier le résultat dans la réponse, y compris les lignes 🟡 (partiel) et ❌ (pas fait), avec la raison. Ne jamais présenter du partiel comme du fait.
 5. Un crochet (`.claude/settings.json`) relance cette vérification à la fin de chaque réponse et bloque s'il reste un ❌.
 6. Mettre à jour `TASKS.md` et `CHANGELOG.md` à chaque étape. Ne jamais confondre maquette et fonctionnalité testée.
+7bis. Chaque écran se regarde aussi à 320 px de large (`npm run audit:mobile`, puis les captures à l'œil) : mots coupés, textes recouverts, boutons rognés, zones tactiles de moins de 44 pt.
 7. Un test qui passe sur la version de développement ne prouve rien pour le propriétaire : il utilise l'aperçu publié sur son téléphone. Toute correction se vérifie avec `npm run parcours`, et toute nouvelle fonction y ajoute une étape.
 8. Jamais de `confirm()`/`alert()` du navigateur, d'ouverture de lien par script, ni d'animation d'apparition qui laisse le contenu invisible si elle ne démarre pas : ces trois choses sont bloquées ou fragiles dans l'aperçu.
+9. Dans l'aperçu publié, l'adresse de la page ne doit jamais changer pendant la navigation (sinon un rechargement donne une page vide), et les fichiers se chargent par chemin relatif.

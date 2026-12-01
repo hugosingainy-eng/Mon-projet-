@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 
 import { hasSupabase } from '@/lib/config';
 import { radius, space, useColors } from '@/theme';
@@ -8,9 +8,10 @@ import { Botanical } from '@/ui/Botanical';
 
 export default function Welcome() {
   const c = useColors();
+  const { height } = useWindowDimensions();
+  const short = height < 700; // petits téléphones : tout doit rester lisible sans chevauchement
   return (
     <Screen
-      scroll={false}
       testID="welcome"
       footer={
         <View style={{ gap: space.sm }}>
@@ -21,8 +22,8 @@ export default function Welcome() {
           </Txt>
         </View>
       }>
-      <View style={{ flex: 1, justifyContent: 'center', gap: space.xl }}>
-        <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.xl, alignItems: 'center', paddingVertical: space.xl, overflow: 'hidden' }}><Botanical size={230} /></View>
+      <View style={{ paddingTop: short ? space.md : space.xxl, gap: short ? space.lg : space.xl }}>
+        <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.xl, alignItems: 'center', paddingVertical: short ? space.sm : space.xl, overflow: 'hidden' }}><Botanical size={short ? 140 : 230} /></View>
         <Txt variant="display">Tu peux tout dire.{'\n'}Ici, tu n'as pas à faire semblant.</Txt>
         <Txt color="textSoft" style={{ maxWidth: 340 }}>
           Un espace pour toi, à n'importe quelle heure. Parler librement, être écouté, comprendre, avancer.
