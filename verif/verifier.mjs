@@ -250,6 +250,22 @@ const EXIGENCES = [
       throw new Partiel(`${a.pages} écrans contrôlés sur trois tailles de téléphone (320, 390 et 412 px) sans défaut détecté, et ${r.steps} étapes rejouées au doigt ; mais « parfaite » ne se prouve pas par un test, et rien n'a été essayé sur un vrai téléphone (clavier, Safari d'iPhone) : c'est toi qui confirmes`);
     } },
 
+  { demande: "Fais un prompt que je vais pouvoir copier-coller simplement dans Lovable à partir de ce que tu as développé", test: () => {
+      const md = read("docs/PROMPT-LOVABLE.md");
+      need((md.match(/^~~~prompt$/gm) || []).length === 5, "il n'y a pas cinq prompts dans docs/PROMPT-LOVABLE.md");
+      for (const w of ["#F6F3EC", "#30483C", "Fraunces", "Figtree", "Tu es Confie", "3114", "[[retenir:", "Tu peux en cocher plusieurs", "Voix de femme", "Voix d'homme", "Motive-moi", "320 px"]) need(md.includes(w), `le prompt ne contient pas « ${w} »`);
+      need(md.includes(SYSTEM_PROMPT), "les consignes de l'IA ne sont pas recopiées mot pour mot dans le prompt");
+      need(/claude\.ai\/artifact\/HqCjvrbTTZk8ciunSP6K9J/.test(readme), "le lien de la page de copie n'est pas dans le README");
+      throw new Partiel("cinq prompts écrits à partir du vrai contenu de l'app, copiables d'un geste (page dans le README) ; pas essayés dans Lovable, et l'étude de Lovable a été interrompue avant sa contre-vérification");
+    } },
+  { demande: "Je veux une option où l'application peut parler, interagir avec le patient, sur demande du patient, avec voix homme et femme (pas des voix dites IA)", test: () => {
+      need(read("docs/PROMPT-LOVABLE.md").includes("Voix de femme"), "l'option voix n'est pas décrite dans le prompt Lovable");
+      throw new Partiel("PAS ENCORE FAIT dans cette app : le mode vocal existe mais avec la voix du téléphone, sans choix homme/femme ni voix naturelle. L'option est décrite dans le prompt Lovable n°4. Travail interrompu à 97 % d'usage");
+    } },
+  { demande: "Le clavier du téléphone : la zone de saisie doit rester visible. Le vrai navigateur d'iPhone (Safari). Si l'IA te répond dans l'aperçu. Vérifie", test: () => {
+      throw new Partiel("vérifications lancées puis interrompues à 97 % d'usage. Acquis : la page publiée contient bien l'app et l'accès à l'IA, et l'appel à l'IA respecte le contrat de la plateforme (lecture du contrat, non relue). Non vérifié : clavier, Safari d'iPhone, réponse réelle de l'IA sur ton téléphone");
+    } },
+
   // Message 4 — la vérification
   { demande: "Une vérification qui vérifie à chaque fois si tu as écouté et fait tout ce que je t'ai demandé", test: () => {
       need(read(".claude/settings.json").includes("verif/verifier.mjs"), "le crochet de fin de réponse n'est pas installé");

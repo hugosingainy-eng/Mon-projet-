@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.7.0 — Prompts pour Lovable
+- Cinq prompts générés à partir du vrai contenu de l'app (consignes de l'IA, modes, styles, 13 exercices), avec une page de copie en un geste.
+- Demande notée, non réalisée dans cette app : option voix naturelle homme/femme à la demande (décrite dans le prompt n°4).
+- Vérifications clavier / Safari / IA dans l'aperçu : lancées puis interrompues (limite d'usage).
+
 ## 0.6.0 — Passe téléphone
 - Aperçu en ligne : l'adresse de la page ne change plus pendant la navigation. Auparavant, un rechargement en cours d'utilisation (par exemple à chaque nouvelle version publiée) donnait une page entièrement vide.
 - Petit téléphone (320 px) : titre d'accueil qui ne coupe plus les mots, écran de bienvenue sans chevauchement, mode vocal sans chevauchement, flèche d'envoi non rognée, libellés de boutons centrés.

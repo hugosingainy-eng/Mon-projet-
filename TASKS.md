@@ -59,6 +59,11 @@ Légende : ✅ fait et vérifié · 🟡 partiel · ⛔ bloqué (dépend du prop
 
 | | Tâche |
 |---|---|
+| ⬜ | Option voix naturelle homme/femme à la demande (bouton « Écouter », lecture automatique facultative, choix de la voix) : demandée, pas faite |
+| ⬜ | Reprendre les vérifications interrompues : clavier, Safari d'iPhone (moteur WebKit), zones sûres, réponse réelle de l'IA dans l'aperçu ; notes partielles des agents dans le dossier de travail de la session |
+
+| | Tâche |
+|---|---|
 | ⬜ | Vérifier sur un vrai téléphone le comportement du clavier (la zone de saisie doit rester visible) |
 | ⬜ | Tester sur un vrai iPhone (Safari) : le parcours automatique tourne sur Chromium en émulation, pas sur le navigateur d'Apple |
 | ⬜ | Relire de vraies conversations avec l'IA sur les 14 scénarios de `docs/TESTING.md` et ajuster les consignes |

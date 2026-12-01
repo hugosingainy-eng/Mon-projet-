@@ -23,6 +23,12 @@ https://claude.ai/artifact/Y9ZESVL36Bh792HCb2KtPZ
 
 Aperçu privé de l'app (visible par le propriétaire, partageable depuis le menu Partager de la page). L'IA y répond par Claude, sans clé à fournir. Limites de l'aperçu : pas de mode vocal (micro bloqué) et pas de vidéos vérifiées (lien de recherche YouTube à la place). Il se reconstruit avec `npm run preview:build`.
 
+## Prompts pour Lovable
+
+https://claude.ai/artifact/HqCjvrbTTZk8ciunSP6K9J
+
+Cinq prompts à coller dans Lovable, chacun avec son bouton « Copier ». Texte source : `docs/PROMPT-LOVABLE.md`, régénéré par `node scripts/build-lovable-prompt.mjs` puis `node scripts/build-prompt-page.mjs`.
+
 ## État réel du projet
 
 L'app compile et fonctionne ; elle a été testée dans un navigateur mobile simulé avec des réponses d'IA simulées. Elle n'est pas encore publiée. Pour qu'elle réponde vraiment et soit disponible 24h/24, il faut les éléments ci-dessous, que seul le propriétaire peut fournir.
