@@ -34,6 +34,11 @@ const readme = read("README.md");
 const need = (cond, msg) => { if (!cond) throw new Error(msg); };
 const promptHas = (...words) => words.forEach((w) => need(SYSTEM_PROMPT.toLowerCase().includes(w.toLowerCase()), `les consignes de l'IA ne contiennent pas « ${w} »`));
 class Partiel extends Error {}
+// Le parcours réel et le contrôle téléphone sont longs : on ne les lance qu'une fois par vérification,
+// même si plusieurs demandes s'appuient dessus.
+const once = (fn) => { let p; return () => (p ??= fn()); };
+const parcoursUneFois = once(() => parcours({ quiet: true }));
+const auditUneFois = once(() => audit({ quiet: true }));
 // Attend qu'un élément soit réellement à l'écran (les écrans apparaissent en fondu).
 const see = async (loc, msg) => { try { await loc.first().waitFor({ state: "visible", timeout: 5000 }); } catch { throw new Error(msg); } };
 
@@ -232,15 +237,15 @@ const EXIGENCES = [
       need(JSON.stringify(sent[0].context.styles) === JSON.stringify(["franche", "positive"]), "les choix cochés ne sont pas tous transmis à l'IA");
     }) },
   { demande: "Ça bug, après il n'y a rien : revois tout ce que tu as fait car rien ne marche", test: async () => {
-      const r = await parcours({ quiet: true });
+      const r = await parcoursUneFois();
       need(r.ok, `parcours réel (aperçu publié, écran d'iPhone, au doigt) : ${r.failures.length} échec(s) sur ${r.steps} — ${r.failures[0]}`);
       throw new Partiel(`les ${r.steps} étapes du parcours réel passent ici (aperçu publié, écran d'iPhone, au doigt, y compris stockage bloqué), mais je ne peux pas le vérifier sur ton téléphone : c'est toi qui confirmes`);
     } },
 
   { demande: "Je veux que l'application soit parfaite aussi et surtout sur téléphone", test: async () => {
-      const a = await audit({ quiet: true });
+      const a = await auditUneFois();
       need(a.ok, `contrôle téléphone : ${a.problems.length} défaut(s) — ${a.problems[0]}`);
-      const r = await parcours({ quiet: true });
+      const r = await parcoursUneFois();
       need(r.ok, `parcours au doigt : ${r.failures.length} échec(s) — ${r.failures[0]}`);
       throw new Partiel(`${a.pages} écrans contrôlés sur trois tailles de téléphone (320, 390 et 412 px) sans défaut détecté, et ${r.steps} étapes rejouées au doigt ; mais « parfaite » ne se prouve pas par un test, et rien n'a été essayé sur un vrai téléphone (clavier, Safari d'iPhone) : c'est toi qui confirmes`);
     } },

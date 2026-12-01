@@ -3,7 +3,11 @@
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/verif/verifier.mjs\" --hook", "timeout": 120 }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/verif/verifier.mjs\" --hook",
+            "timeout": 420
+          }
         ]
       }
     ]
