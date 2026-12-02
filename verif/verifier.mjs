@@ -286,6 +286,12 @@ const EXIGENCES = [
       throw new Partiel("la page publiée contient l'app et l'accès à l'IA ; l'appel respecte le contrat de la plateforme ; chaque type d'erreur affiche maintenant une phrase claire et son code. La réponse réelle sur ton téléphone ne peut être constatée que par toi : si elle échoue, le code affiché sous le message me dira pourquoi");
     } },
 
+  { demande: "Utilise le moins de tokens tout en ayant le meilleur résultat possible, fais-toi un skill pour", test: () => {
+      const sk = read(".claude/skills/economie/SKILL.md");
+      need(/^name: economie$/m.test(sk) && sk.includes("Pas d'agents ni de workflows"), "le skill d'économie est absent ou incomplet");
+      need(read("CLAUDE.md").includes("skill `economie`"), "CLAUDE.md ne demande pas de charger le skill");
+    } },
+
   // Message 4 — la vérification
   { demande: "Une vérification qui vérifie à chaque fois si tu as écouté et fait tout ce que je t'ai demandé", test: () => {
       need(read(".claude/settings.json").includes("verif/verifier.mjs"), "le crochet de fin de réponse n'est pas installé");

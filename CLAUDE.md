@@ -4,6 +4,10 @@ Application mobile (Expo, dans `mobile/`) + serveur IA (`server.js`, `prompt.js`
 
 Le propriétaire du projet n'est pas développeur et écrit en français. Répondre en français simple.
 
+## Économie
+
+Le quota du propriétaire est limité : charger le skill `economie` (`.claude/skills/economie/SKILL.md`) au début de chaque tâche et le suivre. Pas d'agents ni de workflows sans demande explicite.
+
 ## Ne rien oublier de ce qu'il demande
 
 1. **Avant de commencer**, relire tous ses messages et découper chaque demande, même un seul mot (« Positif », « Répond »). Ne rien regrouper, ne rien interpréter à la baisse.
