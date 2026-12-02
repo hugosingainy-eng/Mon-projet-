@@ -129,17 +129,45 @@ const P5 = `Vérifie et corrige toute l'application, écran par écran, sur un t
 - la mémoire, la voix et le partage du journal sont bien désactivés par défaut.
 Donne-moi ensuite la liste de ce que tu as corrigé et de ce qui ne marche pas encore.`;
 
+// Un seul prompt, tout compris : les cinq parties à la suite, à construire dans l'ordre.
+const TOUT = `Tu vas construire une application complète. Ce message contient TOUT le cahier des charges, en cinq parties. Construis-les dans l'ordre (1 à 5), sans en sauter, et sans résumer les textes fournis. Si tu dois t'arrêter avant la fin, dis-moi à quelle partie tu t'es arrêté pour que je te demande de continuer.
+
+═══ PARTIE 1 SUR 5 : FONDATIONS ═══
+${P1.replace(/DANS CE PREMIER MESSAGE, construis seulement[^\n]*\n\n/, "")}
+
+═══ PARTIE 2 SUR 5 : INTELLIGENCE ARTIFICIELLE ═══
+${P2}
+
+═══ PARTIE 3 SUR 5 : HUMEUR, JOURNAL, EXERCICES, PROGRÈS, PROFIL ═══
+${P3}
+
+═══ PARTIE 4 SUR 5 : LA VOIX, À LA DEMANDE ═══
+${P4}
+
+═══ PARTIE 5 SUR 5 : VÉRIFICATION ═══
+Quand tout est construit : ${P5}`;
+
 const md = `# Tes prompts pour Lovable
 
 Lovable construit une **application web** adaptée au téléphone, pas une app React Native : ces prompts lui font reconstruire Confie sous cette forme, à partir de ce qui a été développé ici.
 
-Colle les prompts **dans l'ordre, un par un**, et attends que Lovable ait fini avant le suivant.
-
 1. Ouvre [lovable.dev](https://lovable.dev) et crée un nouveau projet.
-2. Touche « Copier » sur le prompt 1, colle-le dans Lovable, envoie.
-3. Regarde le résultat sur ton téléphone, puis passe au prompt suivant.
+2. Touche « Copier ce prompt » sur le prompt complet ci-dessous, colle-le dans Lovable, envoie.
+3. Regarde le résultat sur ton téléphone.
 
 Lovable fournit une IA intégrée sans clé à créer ; elle se paie en crédits Lovable.
+
+## Le prompt complet, en un seul
+
+Tout en un : copie, colle dans Lovable, envoie. C'est celui-ci qu'il te faut.
+
+~~~prompt
+${TOUT}
+~~~
+
+## Si Lovable s'arrête en route
+
+Un prompt aussi long peut être construit en plusieurs fois. Si Lovable s'arrête, écris-lui « Continue à partir de la partie où tu t'es arrêté ». Si ça ne suffit pas, utilise les cinq prompts ci-dessous, un par un, dans l'ordre.
 
 ## Prompt 1 — Les fondations
 
@@ -188,4 +216,5 @@ ${P5}
 - Ces prompts n'ont pas été essayés dans Lovable : il faudra sans doute quelques allers-retours.
 `;
 fs.writeFileSync(path.join(ROOT, "docs/PROMPT-LOVABLE.md"), md);
+console.log(`prompt complet : ${TOUT.length} caractères`);
 for (const [n, p] of [P1, P2, P3, P4, P5].entries()) console.log(`prompt ${n + 1} : ${p.length} caractères`);

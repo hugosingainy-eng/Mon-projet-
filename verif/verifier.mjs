@@ -254,7 +254,11 @@ const EXIGENCES = [
 
   { demande: "Fais un prompt que je vais pouvoir copier-coller simplement dans Lovable à partir de ce que tu as développé", test: () => {
       const md = read("docs/PROMPT-LOVABLE.md");
-      need((md.match(/^~~~prompt$/gm) || []).length === 5, "il n'y a pas cinq prompts dans docs/PROMPT-LOVABLE.md");
+      need((md.match(/^~~~prompt$/gm) || []).length === 6, "il manque le prompt complet ou l'un des cinq prompts dans docs/PROMPT-LOVABLE.md");
+      // « Tu peux me faire en un prompt ? » : le premier bloc contient tout, sous la limite connue de Lovable (50 000 caractères).
+      const tout = md.split("~~~prompt\n")[1].split("\n~~~")[0];
+      need(tout.length < 50000, `le prompt complet dépasse 50 000 caractères (${tout.length})`);
+      for (const w of ["PARTIE 1 SUR 5", "PARTIE 5 SUR 5", "Tu es Confie", "Voix de femme", "Respiration lente", "#F6F3EC"]) need(tout.includes(w), `le prompt complet ne contient pas « ${w} »`);
       for (const w of ["#F6F3EC", "#30483C", "Fraunces", "Figtree", "Tu es Confie", "3114", "[[retenir:", "Tu peux en cocher plusieurs", "Voix de femme", "Voix d'homme", "Motive-moi", "320 px"]) need(md.includes(w), `le prompt ne contient pas « ${w} »`);
       need(md.includes(SYSTEM_PROMPT), "les consignes de l'IA ne sont pas recopiées mot pour mot dans le prompt");
       need(/claude\.ai\/artifact\/HqCjvrbTTZk8ciunSP6K9J/.test(readme), "le lien de la page de copie n'est pas dans le README");
