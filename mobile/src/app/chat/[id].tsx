@@ -9,6 +9,7 @@ import { ModeSheet, Sheet } from '@/features/chat/ModeSheet';
 import { RichText } from '@/features/chat/RichText';
 import { useChatSession } from '@/features/chat/session';
 import { CrisisCard, ExerciseSuggestion, VideoSuggestion } from '@/features/chat/Suggestions';
+import { speakText, stopSpeech } from '@/lib/speak';
 import { parseReply } from '@/lib/tags';
 import { useChats, type Message } from '@/store/chats';
 import { useSettings } from '@/store/settings';
@@ -34,6 +35,17 @@ export default function ChatScreen() {
   const [renaming, setRenaming] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const sentFirst = useRef(false);
+  const autoSpeak = useSettings((st) => st.autoSpeak);
+  const lastSpoken = useRef<string | null>(null);
+  const lastMessage = chat?.messages.at(-1);
+  // Option « Lire les réponses à voix haute » : chaque nouvelle réponse est lue, jamais les anciennes à l'ouverture.
+  useEffect(() => {
+    if (!lastMessage) return;
+    if (lastSpoken.current === null) { lastSpoken.current = lastMessage.id; return; }
+    if (autoSpeak && lastMessage.role === 'assistant' && lastMessage.id !== lastSpoken.current) speakText(parseReply(lastMessage.content).text);
+    lastSpoken.current = lastMessage.id;
+  }, [autoSpeak, lastMessage]);
+  useEffect(() => () => stopSpeech(), []);
 
   // Message de départ transmis par l'accueil (accès rapide par sujet).
   useEffect(() => {
@@ -116,7 +128,8 @@ export default function ChatScreen() {
         {error ? (
           <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.sm }} accessibilityLiveRegion="polite">
             <Txt variant="small" center style={{ color: c.warn, maxWidth: 300 }}>{error.message}</Txt>
-            {session.needsReply ? <Button label="Réessayer" kind="ghost" small onPress={() => session.retry()} /> : null}
+            <Txt variant="caption" center color="textMuted">Code : {error.code}</Txt>
+            {session.needsReply && error.canRetry ? <Button label="Réessayer" kind="ghost" small onPress={() => session.retry()} /> : null}
           </View>
         ) : null}
       </ScrollView>
@@ -194,7 +207,30 @@ function AiBubble({ raw, live }: { raw: string; live?: boolean }) {
       {!live && p.crisis ? <CrisisCard /> : null}
       {!live ? p.exercises.map((id) => <ExerciseSuggestion key={id} id={id} />) : null}
       {!live ? p.videos.map((q) => <VideoSuggestion key={q} query={q} />) : null}
+      {!live && p.text ? <ListenButton text={p.text} /> : null}
     </Animated.View>
+  );
+}
+
+// « Écouter » : lit cette réponse à voix haute, seulement quand la personne le demande. Un second toucher arrête.
+let stopCurrent: (() => void) | null = null;
+function ListenButton({ text }: { text: string }) {
+  const c = useColors();
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => () => { if (playing) stopSpeech(); }, [playing]);
+  const toggle = () => {
+    if (playing) { stopSpeech(); setPlaying(false); return; }
+    stopCurrent?.();
+    stopCurrent = () => setPlaying(false);
+    setPlaying(true);
+    speakText(text, () => setPlaying(false));
+  };
+  return (
+    <Pressable testID="listen" accessibilityRole="button" accessibilityLabel={playing ? 'Arrêter la lecture' : 'Écouter cette réponse'} accessibilityState={{ selected: playing }} onPress={toggle}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', minHeight: HIT, paddingRight: space.md }, pressed && { opacity: 0.6 }]}>
+      <Icon name={playing ? 'stop' : 'wave'} size={18} color={c.textSoft} />
+      <Txt variant="small" color="textSoft">{playing ? 'Arrêter' : 'Écouter'}</Txt>
+    </Pressable>
   );
 }
 

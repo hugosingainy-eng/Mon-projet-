@@ -19,6 +19,8 @@ type Settings = {
   notifications: boolean;
   appearance: 'system' | 'light' | 'dark';
   voiceId: string | null;
+  voiceGender: 'femme' | 'homme'; // voix de Confie quand elle parle
+  autoSpeak: boolean; // lire chaque réponse à voix haute (désactivé par défaut : la voix est à la demande)
   voiceRate: number;
   showTranscript: boolean;
   shareJournalWithAi: boolean;
@@ -39,6 +41,8 @@ const initial = {
   notifications: false,
   appearance: 'system' as const,
   voiceId: null,
+  voiceGender: 'femme' as const,
+  autoSpeak: false,
   voiceRate: 1,
   showTranscript: true,
   shareJournalWithAi: false,

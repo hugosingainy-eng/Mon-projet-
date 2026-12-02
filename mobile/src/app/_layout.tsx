@@ -31,6 +31,24 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   document.head.appendChild(style);
 }
 
+// Clavier du téléphone (web) : quand il s'ouvre, seule la zone visible rétrécit. On ajuste alors la hauteur
+// de l'app à cette zone, pour que la barre de saisie reste juste au-dessus du clavier, et on ramène le champ
+// actif à l'écran. Sans effet là où le clavier est invisible pour la page (app intégrée dans un cadre).
+if (Platform.OS === 'web' && typeof window !== 'undefined' && window.visualViewport) {
+  const vv = window.visualViewport;
+  const fit = () => {
+    const root = document.getElementById('root');
+    const keyboard = window.innerHeight - vv.height > 80;
+    if (root) root.style.height = keyboard ? `${Math.round(vv.height)}px` : '';
+    if (!keyboard) return;
+    if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0); // Safari fait défiler la page : on annule
+    const el = document.activeElement as HTMLElement | null;
+    if (el && /^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 60);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold });
   const hydrated = useHydrated();

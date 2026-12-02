@@ -53,7 +53,7 @@ export function useChatSession(chatId: string) {
           controller.signal,
         );
       } catch (e) {
-        const aborted = (e as Error)?.name === 'AbortError';
+        const aborted = (e as Error)?.name === 'AbortError' || controller.signal.aborted;
         if (!aborted) setError(e instanceof AiError ? e : new AiError('Je n\'arrive pas à te répondre pour l\'instant.', 'server'));
         if (!raw.trim()) { setStreaming(null); return null; }
         // Réponse interrompue en route : on garde ce qui est arrivé.

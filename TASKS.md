@@ -30,6 +30,8 @@ Légende : ✅ fait et vérifié · 🟡 partiel · ⛔ bloqué (dépend du prop
 | ✅ | Choix multiples dans « Comment préfères-tu qu'on te parle ? » | `npm run verif`, `npm run parcours` |
 | ✅ | Parcours réel de toute l'app (aperçu publié, écran d'iPhone, au doigt, stockage bloqué) | `npm run parcours` : 46 étapes |
 | ✅ | Passe téléphone : 54 écrans contrôlés sur 3 tailles, rechargement sûr dans l'aperçu | `npm run audit:mobile`, `npm run parcours` |
+| ✅ | Voix à la demande : « Écouter », voix de femme ou d'homme, lecture automatique facultative | `npm run parcours` |
+| ✅ | Parcours dans un vrai moteur WebKit | `npm run webkit` |
 | ✅ | Aperçu en ligne avec IA branchée (lien dans le README) | testé localement avec une IA simulée ; non vérifié dans la page publiée |
 
 ## Partiel
@@ -59,8 +61,8 @@ Légende : ✅ fait et vérifié · 🟡 partiel · ⛔ bloqué (dépend du prop
 
 | | Tâche |
 |---|---|
-| ⬜ | Option voix naturelle homme/femme à la demande (bouton « Écouter », lecture automatique facultative, choix de la voix) : demandée, pas faite |
-| ⬜ | Reprendre les vérifications interrompues : clavier, Safari d'iPhone (moteur WebKit), zones sûres, réponse réelle de l'IA dans l'aperçu ; notes partielles des agents dans le dossier de travail de la session |
+| ⬜ | Brancher un service de voix naturelle (clé à fournir) : aujourd'hui la voix vient de la plateforme de l'aperçu sur ordinateur, ou du téléphone |
+| ⬜ | Constater sur le vrai téléphone : clavier, Safari d'iPhone, réponse de l'IA dans l'aperçu (lire le document de diagnostic `diag` de l'aperçu) |
 
 | | Tâche |
 |---|---|

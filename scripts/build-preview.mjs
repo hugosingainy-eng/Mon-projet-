@@ -31,7 +31,8 @@ const fonts = [
 
 const prompt = fs.readFileSync(path.join(ROOT, "prompt.js"), "utf8").replace(/^export /gm, "");
 
-const bridge = `// L'adresse de la page ne doit jamais changer dans l'aperçu : si elle changeait (ex. /chat/123) et que la page
+const pont = fs.readFileSync(path.join(ROOT, "scripts/preview-bridge.js"), "utf8").replace("__BUILD__", (() => { try { return execSync("git rev-parse --short HEAD", { cwd: ROOT }).toString().trim(); } catch { return "local"; } })());
+const FIXE = `// L'adresse de la page ne doit jamais changer dans l'aperçu : si elle changeait (ex. /chat/123) et que la page
 // se rechargeait (nouvelle version publiée, geste de l'utilisateur), l'app ne retrouverait plus son fichier
 // et resterait vide. La navigation continue de fonctionner, seule l'adresse reste fixe.
 (() => {
@@ -42,24 +43,8 @@ const bridge = `// L'adresse de la page ne doit jamais changer dans l'aperçu : 
   }
 })();
 (() => {
-${prompt}
-  const fail = (message) => Object.assign(new Error(message), { name: "BridgeError" });
-  window.confieBridge = async (body, onText, signal) => {
-    const sample = await window.claude?.use("sample");
-    if (!sample) throw fail("indisponible");
-    const turns = (body.messages || []).filter((m) => m && typeof m.content === "string" && m.content.trim());
-    while (turns.length && turns[0].role !== "user") turns.shift();
-    if (!turns.length) throw fail("vide");
-    const instructions = SYSTEM_PROMPT + "\\n\\n" + personalContext(body.context);
-    const input = turns.map((m, i) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: i === 0 ? "<consignes>\\n" + instructions + "\\n</consignes>\\n\\nLa conversation commence. Premier message de la personne :\\n\\n" + m.content : m.content,
-    }));
-    const res = await sample(input, { onText: ({ text }) => onText(text), signal, cache: false });
-    if (!res.text || !res.text.trim()) throw fail("vide");
-    return res.text;
-  };
-})();`.replace(/<\/script/gi, "<\\/script");
+`;
+const bridge = (FIXE + prompt + "\n" + pont).replace(/<\/script/gi, "<\\/script");
 
 const html = `<title>Confie</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -75,6 +60,9 @@ body { overflow: hidden; background: var(--bg); }
 <div id="root"></div>
 <script>
 ${bridge}
+</script>
+<script>
+${fs.readFileSync(path.join(ROOT, "scripts/preview-voice.js"), "utf8").replace(/<\/script/gi, "<\\/script")}
 </script>
 <script src="app.js" defer></script>
 `;

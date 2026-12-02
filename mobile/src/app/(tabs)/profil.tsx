@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { MODES, STYLES } from '@/content/modes';
+import { deviceVoices, pickFrenchVoice, speakText, stopSpeech, voiceSource, type VoiceSource } from '@/lib/speak';
 import { ModeSheet, Sheet } from '@/features/chat/ModeSheet';
 import { signOutLocally, useAccountEmail } from '@/features/profile/useAccount';
 import { listFrenchVoices, VOICE_RATES, type FrenchVoice } from '@/features/profile/voices';
@@ -58,6 +59,20 @@ export default function Profile() {
   const voice = voices?.find((v) => v.id === s.voiceId);
   const voiceHint = voices === null ? 'Recherche des voix…' : voices.length === 0 ? 'Aucune voix française trouvée sur cet appareil' : voice?.label ?? 'Voix par défaut de l\'appareil';
   const rate = VOICE_RATES.reduce((best, r) => (Math.abs(r.value - s.voiceRate) < Math.abs(best.value - s.voiceRate) ? r : best)).value;
+  const [source, setSource] = useState<VoiceSource | null>(null);
+  const [sure, setSure] = useState(true);
+  useEffect(() => { voiceSource().then(setSource); deviceVoices().then((v) => setSure(pickFrenchVoice(v, s.voiceGender).sure)); }, [s.voiceGender]);
+  // Changer de genre choisit aussi la meilleure voix de l'appareil pour le mode vocal.
+  const chooseGender = async (voiceGender: 'femme' | 'homme') => {
+    stopSpeech();
+    s.set({ voiceGender }); // tout de suite : un toucher sur « Écouter un exemple » juste après doit déjà utiliser cette voix
+    const { voice } = pickFrenchVoice(await deviceVoices(), voiceGender);
+    s.set({ voiceId: voice?.id ?? null });
+  };
+  const voiceNote = source === 'naturelle' ? 'Voix naturelle de synthèse. Ce n\'est pas une personne qui parle.'
+    : source === 'aucune' ? 'Aucune voix française n\'est disponible sur cet appareil.'
+    : sure ? 'Voix de synthèse de ton téléphone. Une voix plus naturelle demande un service de voix, pas encore branché.'
+    : 'Ton téléphone n\'indique pas si ses voix sont féminines ou masculines : choisis-en une à l\'oreille dans « Voix » ci-dessous.';
   const tick = (on: boolean) => (on ? <Icon name="check" size={20} color={c.primary} /> : <View style={{ width: 20 }} />);
 
   return (
@@ -85,6 +100,16 @@ export default function Profile() {
       <Row icon="text" title="Ce que mon IA retient" hint="Voir, modifier ou effacer" onPress={() => router.push('/memoire')} />
 
       <SectionTitle>Voix</SectionTitle>
+      <Txt variant="small" color="textSoft">Confie ne parle que si tu le demandes : bouton « Écouter » sous une réponse, ou mode « À voix haute ».</Txt>
+      <Choice label="Voix de Confie">
+        <Chip label="Voix de femme" selected={s.voiceGender === 'femme'} onPress={() => chooseGender('femme')} />
+        <Chip label="Voix d'homme" selected={s.voiceGender === 'homme'} onPress={() => chooseGender('homme')} />
+      </Choice>
+      <Txt testID="voice-note" variant="caption" color="textMuted">{voiceNote}</Txt>
+      <Row testID="voice-sample" icon="play" title="Écouter un exemple" onPress={() => speakText('Bonjour, je suis Confie. Je suis là pour t\'écouter, à ton rythme.')} />
+      <Divider />
+      <Row icon="wave" title="Lire les réponses à voix haute" hint="Désactivé : tu choisis quand écouter." right={<Toggle label="Lire les réponses à voix haute" value={s.autoSpeak} onChange={(autoSpeak) => s.set({ autoSpeak })} />} />
+      <Divider />
       <Row icon="wave" title="Voix" hint={voiceHint} onPress={voices && voices.length > 0 ? () => setSheet('voice') : undefined} />
       <Divider />
       <Choice label="Vitesse de lecture">

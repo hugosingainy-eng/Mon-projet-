@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.8.0 — Voix à la demande et vérifications terminées
+- Voix : bouton « Écouter » sous chaque réponse, choix « Voix de femme / Voix d'homme », « Écouter un exemple », option « Lire les réponses à voix haute » (désactivée par défaut). Voix naturelle de la plateforme quand l'aperçu en offre une (pas sur iPhone), sinon meilleure voix française du téléphone.
+- IA de l'aperçu : une phrase claire et un code par type d'erreur ; « Arrêter » n'affiche plus d'erreur ; consignes envoyées dans un premier message séparé ; conversations très longues raccourcies proprement ; diagnostic technique sans contenu de conversation.
+- Clavier : la hauteur de l'app suit la zone visible, la barre de saisie reste au-dessus du clavier.
+- Compatibilité : plus de `Object.hasOwn` (absent des iPhone d'avant iOS 15.4).
+- Nouveau contrôle `npm run webkit` : parcours dans un vrai moteur WebKit (famille de Safari).
+
 ## 0.7.0 — Prompts pour Lovable
 - Cinq prompts générés à partir du vrai contenu de l'app (consignes de l'IA, modes, styles, 13 exercices), avec une page de copie en un geste.
 - Demande notée, non réalisée dans cette app : option voix naturelle homme/femme à la demande (décrite dans le prompt n°4).

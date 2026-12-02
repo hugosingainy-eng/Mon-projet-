@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import { parcours } from "./parcours.mjs";
 import { audit } from "./audit-mobile.mjs";
+import { webkit } from "./webkit.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -39,6 +40,7 @@ class Partiel extends Error {}
 const once = (fn) => { let p; return () => (p ??= fn()); };
 const parcoursUneFois = once(() => parcours({ quiet: true }));
 const auditUneFois = once(() => audit({ quiet: true }));
+const webkitUneFois = once(() => webkit({ quiet: true }));
 // Attend qu'un élément soit réellement à l'écran (les écrans apparaissent en fondu).
 const see = async (loc, msg) => { try { await loc.first().waitFor({ state: "visible", timeout: 5000 }); } catch { throw new Error(msg); } };
 
@@ -258,12 +260,30 @@ const EXIGENCES = [
       need(/claude\.ai\/artifact\/HqCjvrbTTZk8ciunSP6K9J/.test(readme), "le lien de la page de copie n'est pas dans le README");
       throw new Partiel("cinq prompts écrits à partir du vrai contenu de l'app, copiables d'un geste (page dans le README) ; pas essayés dans Lovable, et l'étude de Lovable a été interrompue avant sa contre-vérification");
     } },
-  { demande: "Je veux une option où l'application peut parler, interagir avec le patient, sur demande du patient, avec voix homme et femme (pas des voix dites IA)", test: () => {
-      need(read("docs/PROMPT-LOVABLE.md").includes("Voix de femme"), "l'option voix n'est pas décrite dans le prompt Lovable");
-      throw new Partiel("PAS ENCORE FAIT dans cette app : le mode vocal existe mais avec la voix du téléphone, sans choix homme/femme ni voix naturelle. L'option est décrite dans le prompt Lovable n°4. Travail interrompu à 97 % d'usage");
+  { demande: "Je veux une option où l'application peut parler, interagir avec le patient, sur demande du patient, avec voix homme et femme (pas des voix dites IA)", test: async () => {
+      const r = await parcoursUneFois();
+      const mine = r.failures.filter((f) => /écouter une réponse|voix d'homme/.test(f));
+      need(mine.length === 0, `option voix : ${mine[0]}`);
+      need(read("mobile/src/store/settings.ts").includes("autoSpeak: false"), "la lecture à voix haute n'est pas désactivée par défaut");
+      throw new Partiel("fait : bouton « Écouter » sous chaque réponse, choix « Voix de femme / Voix d'homme », lecture automatique facultative et désactivée par défaut, mode vocal. PAS ENCORE la voix naturelle sur ton iPhone : la voix naturelle de la plateforme n'existe pas sur iPhone, l'app y utilise donc la voix du téléphone ; une voix vraiment naturelle demande un service de voix payant, non branché");
     } },
-  { demande: "Le clavier du téléphone : la zone de saisie doit rester visible. Le vrai navigateur d'iPhone (Safari). Si l'IA te répond dans l'aperçu. Vérifie", test: () => {
-      throw new Partiel("vérifications lancées puis interrompues à 97 % d'usage. Acquis : la page publiée contient bien l'app et l'accès à l'IA, et l'appel à l'IA respecte le contrat de la plateforme (lecture du contrat, non relue). Non vérifié : clavier, Safari d'iPhone, réponse réelle de l'IA sur ton téléphone");
+  { demande: "Le clavier du téléphone : la zone de saisie doit rester visible quand il s'ouvre. Vérifie", test: async () => {
+      const r = await parcoursUneFois();
+      const mine = r.failures.filter((f) => /clavier/.test(f));
+      need(mine.length === 0, mine[0]);
+      throw new Partiel("corrigé et vérifié avec un clavier simulé (la zone visible rétrécit comme sur iPhone, la barre de saisie reste au-dessus) ; aucun vrai clavier de téléphone n'a pu être essayé ici");
+    } },
+  { demande: "Le vrai navigateur d'iPhone (Safari). Vérifie", test: async () => {
+      const w = await webkitUneFois();
+      if (w.skipped) throw new Partiel("le moteur WebKit n'est pas installé sur cette machine : contrôle non rejoué (npm run webkit)");
+      need(w.ok, `moteur WebKit : ${w.failures[0]}`);
+      throw new Partiel(`${w.steps} étapes réussies sans erreur dans un vrai moteur WebKit (${w.engine}, la famille de Safari) ; ce n'est pas Safari sur un vrai iPhone`);
+    } },
+  { demande: "Si l'IA te répond dans l'aperçu. Vérifie", test: async () => {
+      const r = await parcoursUneFois();
+      const mine = r.failures.filter((f) => /recevoir une réponse|l'IA refuse|contrat/.test(f));
+      need(mine.length === 0, mine[0]);
+      throw new Partiel("la page publiée contient l'app et l'accès à l'IA ; l'appel respecte le contrat de la plateforme ; chaque type d'erreur affiche maintenant une phrase claire et son code. La réponse réelle sur ton téléphone ne peut être constatée que par toi : si elle échoue, le code affiché sous le message me dira pourquoi");
     } },
 
   // Message 4 — la vérification

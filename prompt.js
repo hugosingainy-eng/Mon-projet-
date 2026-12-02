@@ -113,6 +113,8 @@ const TOPICS = {
   solitude: "la solitude",
 };
 
+// Object.hasOwn n'existe pas sur les iPhone d'avant iOS 15.4.
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const line = (s, max) => String(s ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
 
 /** Nettoie le contexte envoyé par l'app : on n'en garde que des valeurs connues ou bornées. */
@@ -123,14 +125,14 @@ export function cleanContext(raw = {}) {
     : null;
   return {
     name: line(c.name, 40).replace(/[^\p{L}\p{M} '-]/gu, ""),
-    mode: Object.hasOwn(MODES, c.mode) ? c.mode : "ecoute",
+    mode: has(MODES, c.mode) ? c.mode : "ecoute",
     // Plusieurs styles peuvent être cochés ; l'ancien champ `style` (un seul) reste accepté.
     styles: (() => {
-      const list = (Array.isArray(c.styles) ? c.styles : [c.style]).filter((x) => typeof x === "string" && Object.hasOwn(STYLES, x));
+      const list = (Array.isArray(c.styles) ? c.styles : [c.style]).filter((x) => typeof x === "string" && has(STYLES, x));
       return list.length ? [...new Set(list)] : ["douce"];
     })(),
     frankness: [1, 2, 3].includes(c.frankness) ? c.frankness : 2,
-    topic: Object.hasOwn(TOPICS, c.topic) ? c.topic : null,
+    topic: has(TOPICS, c.topic) ? c.topic : null,
     voice: c.voice === true,
     memory,
     journal: typeof c.journal === "string" && c.journal.trim() ? c.journal.slice(0, 4000) : null,

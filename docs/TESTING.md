@@ -7,6 +7,7 @@
 | `npm run build` | L'app compile réellement (export web Expo) |
 | `npm run parcours` | Toute l'app rejouée au doigt sur écran d'iPhone, dans l'aperçu publié et dans un cadre isolé (y compris stockage bloqué, confirmations et ouvertures de lien bloquées) |
 | `npm run audit:mobile` | Chaque écran sur trois tailles de téléphone (320, 390, 412 px) : débordements, mots coupés, textes recouverts, zones tactiles trop petites, textes trop petits |
+| `npm run webkit` | Parcours de l'aperçu dans un vrai moteur WebKit (famille de Safari), si `webkit2gtk-driver` et `xvfb` sont installés |
 | `npm run verif` | Chaque demande du propriétaire, testée dans l'app réelle sur un téléphone simulé |
 
 ## Ce que les tests ne couvrent pas

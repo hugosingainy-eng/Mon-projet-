@@ -12,7 +12,8 @@
     "test": "node --test test/*.test.mjs",
     "preview:build": "node scripts/build-preview.mjs",
     "parcours": "node verif/parcours.mjs",
-    "audit:mobile": "node verif/audit-mobile.mjs"
+    "audit:mobile": "node verif/audit-mobile.mjs",
+    "webkit": "node verif/webkit.mjs"
   },
   "engines": {
     "node": ">=20"

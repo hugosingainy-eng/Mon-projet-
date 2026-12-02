@@ -45,7 +45,22 @@ export async function parcours({ quiet = false } = {}) {
       window.confirm = () => false;
       window.open = () => null;
       window.__inputs = [];
-      window.claude = { use: async (n) => (n === "sample" ? async (input, opts) => { window.__inputs.push(input); opts?.onText?.({ text: "Je t'entends." }); await new Promise((r) => setTimeout(r, 120)); const text = "Je t'entends. Raconte-moi ce qui pèse le plus.\n\n[[video: gérer le stress psychologue]]"; opts?.onText?.({ text }); return { text, truncated: false }; } : null) };
+      window.__tts = [];
+      const tts = new Proxy({
+        speak: async (lines, opts) => { window.__tts.push({ lines, opts }); return { playedMs: 10 }; },
+        add: async (lines, opts) => { window.__tts.push({ lines, opts }); return { playedMs: 10 }; },
+        voices: async () => ["buttery", "airy", "glassy", "rounded"],
+      }, { get: (t, k) => (k in t ? t[k] : k === "then" ? undefined : () => () => {}) });
+      const sample = Object.assign(async (input, opts) => {
+        window.__inputs.push(input);
+        if (window.__failNext) { const code = window.__failNext; window.__failNext = null; throw { code, message: "simulated" }; }
+        opts?.onText?.({ text: "Je t'entends." }); await new Promise((r) => setTimeout(r, 120));
+        const text = "Je t'entends. Raconte-moi ce qui pèse le plus.\n\n[[video: gérer le stress psychologue]]"; opts?.onText?.({ text }); return { text, truncated: false };
+      }, { limits: async () => ({}) });
+      window.claude = { use: async (n) => (n === "sample" ? sample : n === "tts" ? tts : null) };
+      // Zone visible simulée, pour reproduire l'ouverture du clavier comme sur iPhone (seule la zone visible rétrécit).
+      const vv = new EventTarget(); Object.assign(vv, { height: window.innerHeight, width: window.innerWidth, offsetTop: 0 });
+      try { Object.defineProperty(window, "visualViewport", { get: () => vv }); } catch (e) {}
     });
     await page.goto(`${base}/host?s=${encodeURIComponent(sandbox)}`);
     const f = page.frameLocator("#f");
@@ -83,6 +98,7 @@ export async function parcours({ quiet = false } = {}) {
       await tid("home-input").fill("Je suis stressée par mon travail"); await tap(tid("home-send"));
       await see(tid("chat")); await see(tid("chat").getByText(/Raconte-moi ce qui pèse/));
       const input = await f.locator("body").evaluate(() => JSON.stringify(window.__inputs.at(-1)));
+      if ((await f.locator("body").evaluate(() => window.__inputs.at(-1)[0].role + "/" + window.__inputs.at(-1).at(-1).role)) !== "user/user") throw new Error("l'envoi à l'IA ne commence ou ne finit pas par un message de la personne (contrat)");
       if (!/franc et direct/i.test(input) || !/positif et motivant/i.test(input)) throw new Error("les styles cochés ne sont pas tous transmis à l'IA");
       if (/coute d'abord/i.test(input)) throw new Error("un style décoché est quand même transmis");
       if (!/TROUVE DES SOLUTIONS/.test(input)) throw new Error("le mode choisi n'est pas transmis");
@@ -99,6 +115,37 @@ export async function parcours({ quiet = false } = {}) {
       await f.locator("body").evaluate(() => location.reload());
       await see(tid("home")); await see(tid("home").getByText(/Reprendre : Je suis stressée/));
       await tap(tid("home").getByText(/Reprendre : Je suis stressée/)); await see(tid("chat").getByText("Et je dors mal"));
+    });
+    await step("écouter une réponse : seulement à la demande, avec la voix choisie", async () => {
+      if ((await f.locator("body").evaluate(() => window.__tts.length)) !== 0) throw new Error("l'app a parlé sans qu'on le demande");
+      await tap(f.locator('[data-testid="listen"]').last());
+      await page.waitForFunction(() => document.querySelector("#f").contentWindow.__tts?.length === 1, null, { timeout: 5000 }).catch(() => {});
+      const call = await f.locator("body").evaluate(() => JSON.stringify(window.__tts));
+      if (!/Raconte-moi ce qui pèse/.test(call)) throw new Error("la réponse n'est pas lue : " + call.slice(0, 120));
+      if (!/"airy"/.test(call)) throw new Error("la voix de femme (par défaut) n'est pas utilisée");
+      if (/\[\[/.test(call)) throw new Error("une balise est lue à voix haute");
+    });
+    await step("clavier simulé : la zone de saisie reste au-dessus du clavier", async () => {
+      await tid("composer").tap({ timeout: 6000 });
+      const r = await f.locator("body").evaluate(async () => {
+        const vv = window.visualViewport; vv.height = window.innerHeight - 330; vv.dispatchEvent(new Event("resize"));
+        await new Promise((x) => setTimeout(x, 250));
+        const all = document.querySelectorAll('[data-testid="composer"]'); const b = all[all.length - 1].getBoundingClientRect();
+        const out = { bottom: Math.round(b.bottom), top: Math.round(b.top), visible: vv.height };
+        vv.height = window.innerHeight; vv.dispatchEvent(new Event("resize")); await new Promise((x) => setTimeout(x, 150));
+        out.after = document.getElementById("root").style.height;
+        return out;
+      });
+      if (!(r.top >= 0 && r.bottom <= r.visible)) throw new Error(`la zone de saisie est cachée par le clavier (bas à ${r.bottom}px, zone visible ${r.visible}px)`);
+      if (r.after) throw new Error("la hauteur de l'app n'est pas rétablie à la fermeture du clavier");
+    });
+    await step("l'IA refuse ou échoue : message clair, pas de faux « Réessayer »", async () => {
+      await f.locator("body").evaluate(() => { window.__failNext = "not_granted"; });
+      await tid("composer").fill("Encore une chose"); await tap(tid("send"));
+      await see(tid("chat").getByText(/n'a pas reçu l'autorisation/));
+      await see(tid("chat").getByText("Code : not_granted"));
+      if (await tid("chat").getByText("Réessayer", { exact: true }).count()) throw new Error("« Réessayer » est proposé alors qu'il ne peut pas marcher");
+      await see(tid("chat").getByText("Encore une chose"));
     });
     await step("changer de mode en cours de conversation", async () => { await tap(tid("mode-pill")); await tap(txt("Rassure-moi")); await see(tid("chat").getByText(/Rassure-moi/)); });
     await step("ouvrir le mode vocal puis revenir à l'écrit", async () => {
@@ -130,6 +177,18 @@ export async function parcours({ quiet = false } = {}) {
       await tap(tid("style-analyse")); await tap(txt("Terminé"));
       await see(tid("profile").getByText(/Analyse et solutions/));
       await see(tid("profile").getByText(/Franche et directe/));
+    });
+    await step("profil : choisir la voix d'homme et l'écouter ; lecture automatique désactivée par défaut", async () => {
+      const before = await f.locator("body").evaluate(() => window.__tts.length);
+      await tap(tid("profile").getByText("Voix d'homme", { exact: true }));
+      await tap(tid("voice-sample"));
+      await page.waitForTimeout(500);
+      const calls = await f.locator("body").evaluate(() => JSON.stringify(window.__tts));
+      const n = JSON.parse(calls).length;
+      if (n !== before + 1) throw new Error(`l'exemple n'a pas été lu (${n - before} lecture)`);
+      if (!/"rounded"/.test(calls)) throw new Error("la voix d'homme n'est pas utilisée");
+      const st = await f.locator("body").evaluate(() => { try { return JSON.parse(localStorage.getItem("confie.settings")).state; } catch (e) { return null; } });
+      if (st && (st.autoSpeak !== false || st.voiceGender !== "homme")) throw new Error("réglages de voix incorrects : " + JSON.stringify({ a: st.autoSpeak, g: st.voiceGender }));
     });
     await step("mémoire : ajouter une information", async () => {
       await tap(tid("profile").getByText("Ce que mon IA retient")); await see(tid("memory"));
