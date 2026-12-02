@@ -254,7 +254,9 @@ const EXIGENCES = [
 
   { demande: "Fais un prompt que je vais pouvoir copier-coller simplement dans Lovable à partir de ce que tu as développé", test: () => {
       const md = read("docs/PROMPT-LOVABLE.md");
-      need((md.match(/^~~~prompt$/gm) || []).length === 6, "il manque le prompt complet ou l'un des cinq prompts dans docs/PROMPT-LOVABLE.md");
+      // « Fais-moi tout en un prompt » : la page ne montre qu'un seul prompt ; les cinq étapes restent en secours dans un fichier à part.
+      need((md.match(/^~~~prompt$/gm) || []).length === 1, "docs/PROMPT-LOVABLE.md doit contenir un seul prompt");
+      need((read("docs/PROMPT-LOVABLE-ETAPES.md").match(/^~~~prompt$/gm) || []).length === 5, "le fichier de secours en cinq étapes est incomplet");
       // « Tu peux me faire en un prompt ? » : le premier bloc contient tout, sous la limite connue de Lovable (50 000 caractères).
       const tout = md.split("~~~prompt\n")[1].split("\n~~~")[0];
       need(tout.length < 50000, `le prompt complet dépasse 50 000 caractères (${tout.length})`);

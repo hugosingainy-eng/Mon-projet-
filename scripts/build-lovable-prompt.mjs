@@ -147,9 +147,9 @@ ${P4}
 ═══ PARTIE 5 SUR 5 : VÉRIFICATION ═══
 Quand tout est construit : ${P5}`;
 
-const md = `# Tes prompts pour Lovable
+const md = `# Ton prompt pour Lovable
 
-Lovable construit une **application web** adaptée au téléphone, pas une app React Native : ces prompts lui font reconstruire Confie sous cette forme, à partir de ce qui a été développé ici.
+Lovable construit une **application web** adaptée au téléphone, pas une app React Native : ce prompt lui fait reconstruire Confie sous cette forme, à partir de ce qui a été développé ici.
 
 1. Ouvre [lovable.dev](https://lovable.dev) et crée un nouveau projet.
 2. Touche « Copier ce prompt » sur le prompt complet ci-dessous, colle-le dans Lovable, envoie.
@@ -167,7 +167,19 @@ ${TOUT}
 
 ## Si Lovable s'arrête en route
 
-Un prompt aussi long peut être construit en plusieurs fois. Si Lovable s'arrête, écris-lui « Continue à partir de la partie où tu t'es arrêté ». Si ça ne suffit pas, utilise les cinq prompts ci-dessous, un par un, dans l'ordre.
+Un prompt aussi long peut être construit en plusieurs fois. Si Lovable s'arrête, écris-lui : « Continue à partir de la partie où tu t'es arrêté ».
+
+## Si quelque chose ne va pas
+
+- Dis à Lovable quel écran pose problème et ce que tu as touché juste avant.
+- Demande une seule correction par message.
+- Ce prompt n'a pas été essayé dans Lovable : il faudra sans doute quelques allers-retours.
+`;
+fs.writeFileSync(path.join(ROOT, "docs/PROMPT-LOVABLE.md"), md);
+// Le même contenu découpé en cinq messages, en secours (non affiché sur la page).
+const etapes = `# Confie pour Lovable, en cinq étapes
+
+À utiliser seulement si le prompt complet ne passe pas d'un coup.
 
 ## Prompt 1 — Les fondations
 
@@ -208,13 +220,8 @@ ${P4}
 ~~~prompt
 ${P5}
 ~~~
-
-## Si quelque chose ne va pas
-
-- Dis à Lovable quel écran pose problème et ce que tu as touché juste avant.
-- Demande une seule correction par message.
-- Ces prompts n'ont pas été essayés dans Lovable : il faudra sans doute quelques allers-retours.
 `;
-fs.writeFileSync(path.join(ROOT, "docs/PROMPT-LOVABLE.md"), md);
+fs.writeFileSync(path.join(ROOT, "docs/PROMPT-LOVABLE-ETAPES.md"), etapes);
+fs.writeFileSync(path.join(ROOT, "docs/PROMPT-LOVABLE.txt"), TOUT + "\n");
 console.log(`prompt complet : ${TOUT.length} caractères`);
 for (const [n, p] of [P1, P2, P3, P4, P5].entries()) console.log(`prompt ${n + 1} : ${p.length} caractères`);

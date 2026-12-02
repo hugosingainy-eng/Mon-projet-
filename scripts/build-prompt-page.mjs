@@ -97,7 +97,7 @@ export function build(md) {
 </section>`;
   }).join("\n");
 
-  return `<title>Prompts Lovable Confie</title>
+  return `<title>Prompt Lovable Confie</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
@@ -151,7 +151,7 @@ footer { color: var(--muted); font-size: 14px; }
   <h1>${inline(title)}</h1>
   <div class="intro">${prose(intro)}</div>
 ${blocks}
-  <footer>Le texte de ces prompts est aussi dans le projet, fichier <code>docs/PROMPT-LOVABLE.md</code>.</footer>
+  <footer>Le même texte est dans le projet, fichier <code>docs/PROMPT-LOVABLE.txt</code>.</footer>
 </div>
 <script type="application/json" id="prompts">${data}</script>
 <script>
