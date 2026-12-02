@@ -6,7 +6,7 @@ Le propriétaire du projet n'est pas développeur et écrit en français. Répon
 
 ## Économie
 
-Le quota du propriétaire est limité : charger le skill `economie` (`.claude/skills/economie/SKILL.md`) au début de chaque tâche et le suivre. Pas d'agents ni de workflows sans demande explicite.
+Le skill `economie` (`.claude/skills/economie/SKILL.md`) ne s'utilise que si le propriétaire le demande explicitement. Sans demande de sa part, ne pas le charger.
 
 ## Ne rien oublier de ce qu'il demande
 

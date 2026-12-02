@@ -289,7 +289,9 @@ const EXIGENCES = [
   { demande: "Utilise le moins de tokens tout en ayant le meilleur résultat possible, fais-toi un skill pour", test: () => {
       const sk = read(".claude/skills/economie/SKILL.md");
       need(/^name: economie$/m.test(sk) && sk.includes("Pas d'agents ni de workflows"), "le skill d'économie est absent ou incomplet");
-      need(read("CLAUDE.md").includes("skill `economie`"), "CLAUDE.md ne demande pas de charger le skill");
+      // « Ce skill, tu le mets que si je te demande, sinon tu le mets pas. »
+      need(/disable-model-invocation: true/.test(sk) && /UNIQUEMENT quand le propriétaire le demande/.test(sk), "le skill peut encore se charger sans demande du propriétaire");
+      need(/ne s'utilise que si le propriétaire le demande/.test(read("CLAUDE.md")), "CLAUDE.md ne dit pas que le skill est sur demande uniquement");
     } },
 
   // Message 4 — la vérification

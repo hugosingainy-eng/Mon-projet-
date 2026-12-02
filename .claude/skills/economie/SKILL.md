@@ -1,6 +1,7 @@
 ---
 name: economie
-description: Travailler sur Confie en dépensant le moins de tokens possible sans baisser la qualité. À charger au début de toute tâche sur ce projet, avant de lire des fichiers, de lancer des agents ou une vérification.
+description: Mode économie de tokens pour le projet Confie. À utiliser UNIQUEMENT quand le propriétaire le demande explicitement (« mode économie », « utilise moins de tokens », /economie). Ne jamais le charger de soi-même.
+disable-model-invocation: true
 ---
 
 # Économie de tokens sur Confie
