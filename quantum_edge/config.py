@@ -150,6 +150,10 @@ class Settings:
     consensus_max_positions: int = 2
     consensus_hours: float = 4.0
     consensus_stop_drawdown_eur: float = 40.0   # stop the method once it has given back this much from its peak
+    # Agents trusted from the start of a run on the strength of an EARLIER run's record. Each
+    # counts only until it has enough scored signals of its own in this run; from then on its
+    # own record decides, exactly as for every other agent.
+    consensus_seed_agents: list = field(default_factory=list)
 
     # --- short-term trading / scalper (OFF by default) ----------------------------------
     # Many quick positions on 5-minute bars, on the owner's explicit request. Back-tests found

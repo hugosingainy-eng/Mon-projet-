@@ -583,6 +583,11 @@ def test_agent_memory_scores_past_signals_against_what_happened(eng, providers, 
             s.add(Signal(ts=utcnow(), agent=a, instrument="BTC/EUR", direction="long", confidence=0.8, summary="t"))
     assert eng.consensus("BTC/EUR") == pytest.approx(0.5 + 0.8 + 0.8)
     assert eng.consensus("BTC/EUR", proven_only=True) == pytest.approx(0.8)      # only the proven agent counts
+    # an agent seeded from an earlier run counts until its own record in this run can judge it
+    settings.consensus_seed_agents = ["newbie", "antioracle"]
+    with eng.db.session() as s:
+        s.add(Signal(ts=utcnow(), agent="newbie", instrument="BTC/EUR", direction="long", confidence=0.4, summary="t"))
+    assert eng.consensus("BTC/EUR", proven_only=True) == pytest.approx(0.8 + 0.4)   # antioracle is disproven
 
 
 def test_quick_profit_taking_and_breakeven_stop(broker, providers, hub, settings):

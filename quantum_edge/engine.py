@@ -353,7 +353,12 @@ class Engine:
             latest.setdefault(r.agent, r)
         if proven_only:
             scores = getattr(self, "agent_scores", {})
-            latest = {a: r for a, r in latest.items() if scores.get(a, {}).get("proven")}
+            seed = set(self.s.consensus_seed_agents)
+
+            def trusted(a: str) -> bool:
+                sc = scores.get(a, {})
+                return bool(sc.get("proven")) or (a in seed and sc.get("signals", 0) < self.MEMORY_MIN_SIGNALS)
+            latest = {a: r for a, r in latest.items() if trusted(a)}
         return sum({"long": 1, "short": -1}.get(r.direction, 0) * r.confidence for r in latest.values())
 
     # --- strategy pipeline ------------------------------------------------------------
